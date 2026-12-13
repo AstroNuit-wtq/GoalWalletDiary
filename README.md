@@ -9,27 +9,54 @@ flutter pub get
 flutter run
 ```
 
+## Что уже реализовано
+
+- ✅ Светлая / тёмная тема с мятно-зелёным акцентом (`#4ECDC4`)
+- ✅ 100 глобальных целей (можно активировать)
+- ✅ Кошелёк: счета (банки/наличные), доходы и траты
+- ✅ 3 валюты (RUB, USD, EUR) — полностью изолированы
+- ✅ Автоматический пересчёт балансов при любом изменении суммы
+- ✅ Реальные графики (Pie, Bar, Line) через `fl_chart`, цвет меняется от показателей
+- ✅ **Назойливые уведомления** в стиле Duolingo (утро / день / вечер / ночь)
+- ✅ **Мотивирующие анимации** (celebration, streak, progress, nudge)
+- ✅ **Home Screen виджеты** (балансы + продуктивность + стрик) через `home_widget`
+- ✅ Иконка сгенерирована (мятно-зелёный росток + кошелёк)
+- ✅ ChangeNotifier + Provider для реактивности
+
 ## Структура
 
-- `lib/main.dart` — точка входа
-- `lib/theme/` — светлая и тёмная темы (мятно-зелёный)
-- `lib/models/` — Goal, Transaction, Account, Currency и др.
-- `lib/data/` — 100 глобальных целей + sample data
-- `lib/screens/` — Home, Goals, Wallet, Analytics, Settings
-- `lib/widgets/` — графики, анимации, карточки
-- `lib/services/` — Speech-to-Text, Notifications, Storage
-- `lib/providers/` — Riverpod / Provider state management
+```
+lib/
+  main.dart
+  theme/app_theme.dart
+  models/          # Currency, Account, Transaction, Goal
+  data/global_goals.dart   # 100 целей
+  services/
+    finance_service.dart
+    goal_service.dart
+    notification_service.dart   # Duolingo-style nags
+    widget_service.dart
+  screens/
+    home_screen.dart
+    goals_screen.dart
+    wallet_screen.dart
+    analytics_screen.dart
+  widgets/
+    motivation_animation.dart
+```
 
-## Фичи реализованы в scaffold
+## Как тестировать уведомления
 
-- Темы (light/dark) с mint green
-- 100 глобальных целей
-- Модели финансов с 3 валютами (RUB/USD/EUR)
-- Автоматический пересчёт балансов
-- Заготовки реальных графиков (fl_chart)
-- Speech-to-Text заготовка
-- Структура уведомлений и анимаций
+На главном экране есть кнопка колокольчика — мгновенно отправляет назойливое сообщение.
+Ежедневные напоминания ставятся автоматически при запуске (9:00, 14:00, 20:00, 22:30).
 
-## Зависимости
+## Виджеты и иконка
 
-См. `pubspec.yaml`
+См. `assets/README.md` — инструкции по настройке Android/iOS виджетов и `flutter_launcher_icons`.
+
+## Следующие шаги (можно доработать)
+
+- Speech-to-Text (диктовка) — зависимость уже есть
+- Lottie-анимации (положи JSON в assets/animations/)
+- Локальное хранение (SharedPreferences / Hive)
+- Полная настройка native виджетов в AndroidManifest и Xcode
