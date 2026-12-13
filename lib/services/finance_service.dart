@@ -1,9 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../models/account.dart';
 import '../models/currency.dart';
 import '../models/transaction.dart';
 
-class FinanceService {
+class FinanceService extends ChangeNotifier {
   final List<Account> _accounts = [];
   final List<Transaction> _transactions = [];
   final _uuid = const Uuid();
@@ -40,6 +41,7 @@ class FinanceService {
       balance: initialBalance,
     );
     _accounts.add(account);
+    notifyListeners();
     return account;
   }
 
@@ -78,6 +80,7 @@ class FinanceService {
       account.balance -= amount;
     }
 
+    notifyListeners();
     return tx;
   }
 
@@ -113,6 +116,8 @@ class FinanceService {
       note: old.note,
       date: old.date,
     );
+
+    notifyListeners();
   }
 
   List<Transaction> transactionsByCurrency(AppCurrency currency) {
