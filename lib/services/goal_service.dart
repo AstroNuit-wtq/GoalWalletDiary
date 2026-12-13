@@ -1,8 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../data/global_goals.dart';
 import '../models/goal.dart';
 
-class GoalService {
+class GoalService extends ChangeNotifier {
   final List<Goal> _userGoals = [];
   final _uuid = const Uuid();
 
@@ -16,6 +17,11 @@ class GoalService {
     return sum / activeGoals.length;
   }
 
+  int get maxCurrentStreak {
+    if (activeGoals.isEmpty) return 0;
+    return activeGoals.map((g) => g.currentStreak).reduce((a, b) => a > b ? a : b);
+  }
+
   Goal activateGlobalGoal(String globalId) {
     final global = kGlobalGoals.firstWhere((g) => g.id == globalId);
     final userGoal = global.copyWith(
@@ -25,6 +31,7 @@ class GoalService {
       createdAt: DateTime.now(),
     );
     _userGoals.add(userGoal);
+    notifyListeners();
     return userGoal;
   }
 
@@ -43,6 +50,7 @@ class GoalService {
       targetDate: targetDate,
     );
     _userGoals.add(goal);
+    notifyListeners();
     return goal;
   }
 
@@ -53,6 +61,7 @@ class GoalService {
     _userGoals[index] = g.copyWith(
       progress: progress.clamp(0.0, 1.0),
     );
+    notifyListeners();
   }
 
   void incrementStreak(String goalId) {
@@ -64,5 +73,6 @@ class GoalService {
       currentStreak: newStreak,
       bestStreak: newStreak > g.bestStreak ? newStreak : g.bestStreak,
     );
+    notifyListeners();
   }
 }
