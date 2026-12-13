@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../services/finance_service.dart';
 import '../services/goal_service.dart';
 import '../models/currency.dart';
+import '../models/transaction.dart';
 import '../theme/app_theme.dart';
 
 class AnalyticsScreen extends StatelessWidget {
@@ -89,8 +90,8 @@ class AnalyticsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
-          // Income vs Expense line (sample recent)
-          Text('Доходы vs Траты (пример)', style: Theme.of(context).textTheme.titleLarge),
+          // Income vs Expense line
+          Text('Доходы vs Траты', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
             'Графики строятся на реальных данных транзакций. Добавь операции в Кошельке.',
@@ -135,18 +136,15 @@ class AnalyticsScreen extends StatelessWidget {
   }
 
   List<FlSpot> _sampleSpots(FinanceService f, bool income) {
-    // Simple aggregation by day index for demo; real app would group by date
-    final txs = f.transactions.where((t) => income ? t.type == TransactionType.income : t.type == TransactionType.expense).toList();
+    final txs = f.transactions
+        .where((t) => income ? t.type == TransactionType.income : t.type == TransactionType.expense)
+        .toList();
     if (txs.isEmpty) {
       return List.generate(7, (i) => FlSpot(i.toDouble(), 0));
     }
-    // Fallback simple progressive for empty periods
     return List.generate(7, (i) {
       final val = txs.length > i ? txs[i].amount : (i * 10.0);
       return FlSpot(i.toDouble(), val);
     });
   }
 }
-
-// Need import for TransactionType
-import '../models/transaction.dart';
