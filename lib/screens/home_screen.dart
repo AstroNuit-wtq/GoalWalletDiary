@@ -2,11 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/goal_service.dart';
 import '../services/finance_service.dart';
+import '../services/notification_service.dart';
+import '../services/widget_service.dart';
 import '../theme/app_theme.dart';
 import '../models/currency.dart';
+import '../widgets/motivation_animation.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  Future<void> _refreshWidget(BuildContext context) async {
+    final goals = context.read<GoalService>();
+    final finance = context.read<FinanceService>();
+    await WidgetService.update(
+      balances: finance.totalsByCurrency,
+      productivity: goals.overallProductivity,
+      activeGoalsCount: goals.activeGoals.length,
+      currentStreak: goals.maxCurrentStreak,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -14,9 +28,26 @@ class HomeScreen extends StatelessWidget {
     final finance = context.watch<FinanceService>();
     final productivity = goals.overallProductivity;
 
+    // Обновляем виджет при каждом билде (в реальном приложении — по событиям)
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshWidget(context));
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('GoalWallet Diary'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_active),
+            tooltip: 'Тест назойливого уведомления',
+            onPressed: () {
+              NotificationService().showNag();
+              showMotivationOverlay(
+                context,
+                type: MotivationType.nudge,
+                message: 'Назойливое напоминание отправлено! 😏',
+              );
+            },
+          ),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -78,7 +109,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  Text('${goals.activeGoals.length} активных целей'),
+                  Text('${goals.activeGoals.length} активных целей • Стрик: ${goals.maxCurrentStreak}'),
                 ],
               ),
             ),
