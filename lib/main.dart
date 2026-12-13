@@ -8,13 +8,22 @@ import 'screens/wallet_screen.dart';
 import 'screens/analytics_screen.dart';
 import 'services/finance_service.dart';
 import 'services/goal_service.dart';
+import 'services/notification_service.dart';
+import 'services/widget_service.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+
+  // Инициализация уведомлений и виджетов
+  await NotificationService().init();
+  await NotificationService().requestPermissions();
+  await NotificationService().scheduleDailyNags();
+  await WidgetService.init();
+
   runApp(const GoalWalletApp());
 }
 
@@ -30,9 +39,7 @@ class _GoalWalletAppState extends State<GoalWalletApp> {
 
   void toggleTheme() {
     setState(() {
-      _themeMode = _themeMode == ThemeMode.light
-          ? ThemeMode.dark
-          : ThemeMode.light;
+      _themeMode = _themeMode == ThemeMode.light ? ThemeMode.dark : ThemeMode.light;
     });
   }
 
@@ -40,8 +47,8 @@ class _GoalWalletAppState extends State<GoalWalletApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider(create: (_) => FinanceService()),
-        Provider(create: (_) => GoalService()),
+        ChangeNotifierProvider(create: (_) => FinanceService()),
+        ChangeNotifierProvider(create: (_) => GoalService()),
       ],
       child: MaterialApp(
         title: 'GoalWallet Diary',
